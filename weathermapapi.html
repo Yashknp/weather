@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather Forecast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      height: 100vh;
+      background: linear-gradient(-45deg, #4158D0, #C850C0, #FFCC70, #0093E9);
+      background-size: 400% 400%;
+      animation: gradientMove 10s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Glass effect container */
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      -webkit-backdrop-filter: blur(15px);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 30px 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    /* Title */
+    .title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    /* Input group */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transition: box-shadow 0.3s ease;
+    }
+
+    input::placeholder {
+      color: #ddd;
+    }
+
+    input:focus {
+      box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Button styling */
+    button {
+      background: #ff6f61;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 5px 15px rgba(255, 111, 97, 0.4);
+    }
+
+    button:hover {
+      background: #ff4c3b;
+      transform: translateY(-3px);
+    }
+
+    /* Weather result box */
+    .weather-result {
+      background: rgba(255, 255, 255, 0.15);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      margin-top: 20px;
+      font-size: 1.1rem;
+    }
+
+    .weather-result h2 {
+      margin-bottom: 10px;
+    }
+
+    .weather-result img {
+      width: 80px;
+      margin: 10px 0;
+    }
+
+    .forecast-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .forecast-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 10px;
+      width: 100px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .clear-btn {
+      margin-top: 15px;
+      background: #1e90ff;
+    }
+
+    .clear-btn:hover {
+      background: #0077cc;
+    }
+
+    @media (max-width: 480px) {
+      .input-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">Weather Forecast</h1>
+    <div class="input-group">
+      <input type="text" id="cityInput" placeholder="Enter city name" />
+      <button id="getWeatherBtn">Get Weather</button>
+    </div>
+
+    <div id="weatherResult" class="weather-result">
+      <!-- Weather info will appear here -->
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "5975098498ef69c3881a68015922217f";
+
+    const cityInput = document.getElementById("cityInput");
+    const getWeatherBtn = document.getElementById("getWeatherBtn");
+    const weatherResult = document.getElementById("weatherResult");
+
+    getWeatherBtn.addEventListener("click", () => {
+      const city = cityInput.value.trim();
+      if (city === "") {
+        alert("Please enter a city name");
+        return;
+      }
+
+      fetchWeather(city + ",IN");
+      fetchForecast(city + ",IN");
+    });
+
+    function fetchWeather(city) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error("City not found");
+          return response.json();
+        })
+        .then((data) => displayCurrentWeather(data))
+        .catch((error) => {
+          weatherResult.innerHTML = `<p style="color:#ff6f61;">${error.message}</p>`;
+        });
+    }
+
+    function fetchForecast(city) {
+      const url = `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error("Forecast data not found");
+          return response.json();
+        })
+        .then((data) => displayForecast(data))
+        .catch((error) => console.error(error.message));
+    }
+
+    function displayCurrentWeather(data) {
+      const { name, main, weather } = data;
+      const iconUrl = `https://openweathermap.org/img/wn/${weather[0].icon}@2x.png`;
+
+      weatherResult.innerHTML = `
+        <div class="current-weather">
+          <h2>${name}</h2>
+          <img src="${iconUrl}" alt="${weather[0].description}" />
+          <p><strong>Temperature:</strong> ${main.temp} °C</p>
+          <p><strong>Weather:</strong> ${capitalize(weather[0].description)}</p>
+          <p><strong>Humidity:</strong> ${main.humidity}%</p>
+        </div>
+        <div id="forecast" class="forecast"></div>
+        <button class="clear-btn" id="clearBtn">Clear</button>
+      `;
+
+      document.getElementById("clearBtn").addEventListener("click", clearWeather);
+    }
+
+    function displayForecast(data) {
+      const forecastDiv = document.getElementById("forecast");
+      if (!forecastDiv) return;
+
+      const dailyData = {};
+      data.list.forEach(entry => {
+        const date = entry.dt_txt.split(" ")[0];
+        if (!dailyData[date]) dailyData[date] = [];
+        dailyData[date].push(entry);
+      });
+
+      let cardsHTML = `<h3>5-Day Forecast</h3><div class="forecast-cards">`;
+      const dates = Object.keys(dailyData).sort();
+      let daysCount = 0;
+
+      for (let date of dates) {
+        if (daysCount >= 5) break;
+
+        const entries = dailyData[date];
+        const minTemps = entries.map(e => e.main.temp_min);
+        const maxTemps = entries.map(e => e.main.temp_max);
+        const minTemp = Math.min(...minTemps).toFixed(1);
+        const maxTemp = Math.max(...maxTemps).toFixed(1);
+        let noonEntry = entries.find(e => e.dt_txt.includes("12:00:00")) || entries[Math.floor(entries.length/2)];
+
+        const iconUrl = `https://openweathermap.org/img/wn/${noonEntry.weather[0].icon}@2x.png`;
+        const description = capitalize(noonEntry.weather[0].description);
+        const options = { weekday: 'short', month: 'short', day: 'numeric' };
+        const formattedDate = new Date(date).toLocaleDateString(undefined, options);
+
+        cardsHTML += `
+          <div class="forecast-card">
+            <h4>${formattedDate}</h4>
+            <img src="${iconUrl}" alt="${description}" />
+            <p>${description}</p>
+            <p><strong>${minTemp}°C / ${maxTemp}°C</strong></p>
+          </div>
+        `;
+
+        daysCount++;
+      }
+
+      cardsHTML += `</div>`;
+      forecastDiv.innerHTML = cardsHTML;
+    }
+
+    function clearWeather() {
+      weatherResult.innerHTML = "";
+      cityInput.value = "";
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+  </script>
+</body>
+</html>
